@@ -10,7 +10,7 @@ Live demo: https://cloudcard.tulu.fan (demo account `demo / demo123`, read-only)
 - Payments: EPay aggregator (Alipay/WeChat) + USDT (TRC20, external listener required)
 - Anti-oversell stock locking, idempotent payment callbacks, audit log
 - Free edition: 10 products, 300 orders/month, single payment channel, CloudCard footer
-- Pro buyout: unlimited, remove branding, coupons, stats, API, multiple channels, 1 domain, 1 year of updates included
+- Pro buyout: unlimited, remove branding, coupons, stats, API, multiple channels; ¥268 / ~$40 one-time, lifetime, no subscription or renewals, up to 3 deployments
 
 ## Download
 - `cloudcard-linux-amd64` — x86_64 servers
@@ -25,7 +25,7 @@ SECRET_KEY='change-to-a-long-random-string-and-back-it-up' ./cloudcard-linux-amd
 ```
 
 ## Notes
-- Pro license activation requires a Creem purchase; not yet available for public sale.
+- Pro is bought once via Creem (¥268 / ~$40, lifetime, no subscription or renewals); the license key is emailed after payment and activated in the admin, up to 3 deployments per license. Buy Pro: https://www.creem.io/product/prod_2dng5JBQYOp2UpMNum9oc1
 - USDT needs an external chain listener calling the notify endpoint; do not enable USDT checkout before that is set up.
 - Order emails (SMTP) are not included yet; buyers retrieve cards with order number + email.
 
@@ -43,7 +43,7 @@ SECRET_KEY='change-to-a-long-random-string-and-back-it-up' ./cloudcard-linux-amd
 - 支付：易支付聚合（支付宝/微信）+ USDT（TRC20，需外部链上监听）
 - 下单锁库存防超卖、支付回调幂等、操作审计
 - 免费版：10 个商品、月 300 单、单支付通道、页脚带云卡品牌
-- 专业版买断：不限量、去品牌、优惠券、统计、API、多通道、绑 1 域名、含 1 年更新
+- 专业版买断：不限量、去品牌、优惠券、统计、API、多通道；¥268 一次买断（约 $40）、终身使用、无订阅无续费、最多激活 3 套部署
 
 ## 下载
 - `cloudcard-linux-amd64` — x86_64 服务器
@@ -58,6 +58,6 @@ SECRET_KEY='请改成随机长串并备份' ./cloudcard-linux-amd64
 ```
 
 ## 说明
-- 专业版授权经 Creem 购买激活，尚未公开售卖。
+- 专业版经 Creem 一次买断（¥268 / 约 $40，终身使用、无订阅无续费），付款后授权码发至邮箱、在后台填码激活，一份授权最多激活 3 套部署；购买专业版：https://www.creem.io/product/prod_2dng5JBQYOp2UpMNum9oc1
 - USDT 需外部链上监听调用通知接口，未接好前不要开启 USDT 收款。
 - 发货邮件（SMTP）暂未包含，买家凭订单号+邮箱取卡。

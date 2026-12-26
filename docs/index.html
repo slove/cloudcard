@@ -308,7 +308,7 @@
   <section id="pricing">
     <div class="sec-head">
       <h2 data-i18n="price_title">Free to start, one-time to own</h2>
-      <p data-i18n="price_sub">No subscription. Pro is a lifetime buyout — updates are included for a year and renewable only if you want them.</p>
+      <p data-i18n="price_sub">No subscription, no renewals. Pro is a ¥268 (≈ $40) one-time lifetime buyout for up to 3 deployments.</p>
     </div>
     <div class="plans">
       <div class="plan">
@@ -330,19 +330,19 @@
         <span class="tag" data-i18n="pro_tag">Recommended</span>
         <h3 data-i18n="pro_name">Pro</h3>
         <div class="price">¥268 <small data-i18n="pro_per">one-time · ≈ $40 via Creem</small></div>
-        <p class="desc" data-i18n="pro_desc">Lifetime use on 1 domain, 1 year of updates included. Renew updates for ¥80/year only if you want new versions.</p>
+        <p class="desc" data-i18n="pro_desc">Lifetime use, no subscription or renewals. The license key is emailed after payment and activated in the admin — up to 3 deployments per license.</p>
         <ul>
           <li><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pro_1">Unlimited products and orders</span></li>
           <li><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pro_2">Multiple payment channels</span></li>
           <li><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pro_3">Coupons</span></li>
           <li><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pro_4">Full statistics and API</span></li>
           <li><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pro_5">Footer branding removable</span></li>
-          <li><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pro_6">Lifetime use · 1 year of updates</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pro_6">Lifetime use · up to 3 deployments</span></li>
         </ul>
-        <a class="btn btn-primary" href="https://cloudcard.tulu.fan/pricing" data-i18n="pro_cta">Buy Pro</a>
+        <a class="btn btn-primary" href="https://www.creem.io/product/prod_2dng5JBQYOp2UpMNum9oc1" target="_blank" rel="noopener noreferrer" data-i18n="pro_cta">Buy Pro</a>
       </div>
     </div>
-    <p class="plans-note" data-i18n="price_note">Upgrading keeps all your data. Refund within 14 days if the license is not yet activated — see the purchase page terms.</p>
+    <p class="plans-note" data-i18n="price_note">Upgrading keeps all your data. Refund within 14 days if the license is not yet activated — see the purchase page terms. Buy Pro on Creem: https://www.creem.io/product/prod_2dng5JBQYOp2UpMNum9oc1</p>
   </section>
 
   <!-- Install -->
@@ -472,18 +472,18 @@ PUBLIC_BASE_URL=https://shop.example.com \
       shot_admin_dashboard:"Admin dashboard", shot_admin_license:"License activation",
       shot_pricing:"Pricing", shot_home_mobile:"Mobile",
       price_title:"Free to start, one-time to own",
-      price_sub:"No subscription. Pro is a lifetime buyout — updates are included for a year and renewable only if you want them.",
+      price_sub:"No subscription, no renewals. Pro is a ¥268 (≈ $40) one-time lifetime buyout for up to 3 deployments.",
       free_tag:"Free edition", free_name:"Free", free_per:"forever",
       free_desc:"For validating a store and selling your first cards.",
       free_1:"Up to 10 products", free_2:"Up to 300 orders / month", free_3:"1 payment channel",
       free_4:"Basic statistics", free_5:"Footer shows “Powered by CloudCard”", free_6:"No coupons",
       free_cta:"Download free edition",
       pro_tag:"Recommended", pro_name:"Pro", pro_per:"one-time · ≈ $40 via Creem",
-      pro_desc:"Lifetime use on 1 domain, 1 year of updates included. Renew updates for ¥80/year only if you want new versions.",
+      pro_desc:"Lifetime use, no subscription or renewals. The license key is emailed after payment and activated in the admin — up to 3 deployments per license.",
       pro_1:"Unlimited products and orders", pro_2:"Multiple payment channels", pro_3:"Coupons",
       pro_4:"Full statistics and API", pro_5:"Footer branding removable",
-      pro_6:"Lifetime use · 1 year of updates", pro_cta:"Buy Pro",
-      price_note:"Upgrading keeps all your data. Refund within 14 days if the license is not yet activated — see the purchase page terms.",
+      pro_6:"Lifetime use · up to 3 deployments", pro_cta:"Buy Pro",
+      price_note:"Upgrading keeps all your data. Refund within 14 days if the license is not yet activated — see the purchase page terms. Buy Pro on Creem: https://www.creem.io/product/prod_2dng5JBQYOp2UpMNum9oc1",
       inst_title:"Running in a minute",
       inst_p:"Download the binary for your architecture (Linux amd64 / arm64), set a password and a secret key, and start it. Put Nginx or Caddy in front for HTTPS in production — systemd and Docker Compose examples are in the README.",
       inst_download:"Download", inst_demo:"Live demo", copy:"Copy", copied:"Copied",
@@ -494,7 +494,8 @@ PUBLIC_BASE_URL=https://shop.example.com \
       status_4:"No delivery email yet (no SMTP) — buyers retrieve cards via order lookup with order number + email.",
       faq_title:"FAQ",
       faq:[
-        ["How long does the buyout last?","Lifetime use, with 1 year of updates included. After that you may renew updates for ¥80/year; if you don't, your installed version keeps working."],
+        ["How long does the buyout last?","Lifetime use. ¥268 once (≈ $40), no subscription and no renewals — the license never expires."],
+        ["How many deployments can I activate?","Up to 3 at the same time with one license. Moving servers? Deactivate the old deployment in its admin to free a slot, then activate the same key on the new server."],
         ["Is the free edition enough to start?","10 products, 300 orders/month and one payment channel — enough to validate a store. Upgrade later without losing data."],
         ["Where is my data?","Entirely on your server, in the data directory (SQLite). Backing up that directory backs up everything; copy it to migrate. Keep your SECRET_KEY backed up too — without it, encrypted card secrets cannot be decrypted."],
         ["How do I get paid?","Through your own channels: Alipay / WeChat Pay via an EPay-compatible aggregator, or USDT (TRC20) receiving. Revenue never passes through CloudCard."],
@@ -537,18 +538,18 @@ PUBLIC_BASE_URL=https://shop.example.com \
       shot_admin_dashboard:"后台总览", shot_admin_license:"授权激活",
       shot_pricing:"定价页", shot_home_mobile:"手机小屏",
       price_title:"免费起步，买断拥有",
-      price_sub:"没有订阅。专业版一次买断、终身使用，含 1 年更新，续费与否由你决定。",
+      price_sub:"没有订阅、没有续费。专业版 ¥268（约 $40）一次买断、终身使用，最多激活 3 套部署。",
       free_tag:"免费版", free_name:"免费版", free_per:"永久免费",
       free_desc:"适合先验证店铺、卖出第一批卡。",
       free_1:"最多 10 个商品", free_2:"每月最多 300 单", free_3:"单支付通道",
       free_4:"基础数据统计", free_5:"页脚显示「由云卡提供」", free_6:"无优惠券",
       free_cta:"下载免费版",
       pro_tag:"推荐", pro_name:"专业版", pro_per:"一次性 · Creem 结算约 $40",
-      pro_desc:"绑定 1 个域名终身使用，含 1 年更新。之后可按 ¥80/年自愿续费更新，不续费旧版照常使用。",
+      pro_desc:"终身使用，无订阅无续费。付款后授权码发至邮箱，在后台填码激活，一份授权最多激活 3 套部署。",
       pro_1:"商品与订单不限", pro_2:"多支付通道", pro_3:"优惠券",
       pro_4:"完整数据统计与 API", pro_5:"可去除页脚品牌",
-      pro_6:"终身使用 · 含 1 年更新", pro_cta:"购买专业版",
-      price_note:"升级不丢数据。购买后 14 天内、授权未激活可申请退款，具体以购买页面条款为准。",
+      pro_6:"终身使用 · 最多 3 套部署", pro_cta:"购买专业版",
+      price_note:"升级不丢数据。购买后 14 天内、授权未激活可申请退款，具体以购买页面条款为准。专业版购买：https://www.creem.io/product/prod_2dng5JBQYOp2UpMNum9oc1",
       inst_title:"一分钟跑起来",
       inst_p:"下载对应架构的二进制（Linux amd64 / arm64），设好密码与密钥即可启动。生产环境在前面套 Nginx 或 Caddy 做 HTTPS；systemd 与 Docker Compose 示例见 README。",
       inst_download:"下载", inst_demo:"在线演示", copy:"复制", copied:"已复制",
@@ -559,7 +560,8 @@ PUBLIC_BASE_URL=https://shop.example.com \
       status_4:"暂无发货邮件（未接 SMTP），买家凭订单号 + 邮箱在订单查询页取卡。",
       faq_title:"常见问题",
       faq:[
-        ["买断后能用多久？","终身使用，含 1 年更新。之后可按 ¥80/年自愿续费更新；不续费已装版本照常使用。"],
+        ["买断后能用多久？","终身使用。¥268 一次买断（约 $40），无订阅无续费，授权永不过期。"],
+        ["可以装几套？换服务器怎么办？","一份授权最多同时激活 3 套部署。换服务器时先在旧部署后台停用当前部署释放名额，再到新服务器填入同一授权码激活即可。"],
         ["免费版够用吗？","10 个商品、每月 300 单、单支付通道，适合起步验证；量起来后再买断升级，数据无缝保留。"],
         ["数据存在哪？","全部在你自己服务器的数据目录里（SQLite），备份该目录即可迁移。SECRET_KEY 也务必备份——丢失后已加密卡密无法解密。"],
         ["货款怎么收？","走你自己的通道：支付宝 / 微信通过易支付聚合通道，或 USDT（TRC20）收款。货款不经过云卡。"],

@@ -72,13 +72,14 @@ number and email. Your data stays on your own server.
 | Coupons | — | ✓ |
 | Statistics / API | Basic | ✓ |
 | Footer branding | "Powered by CloudCard" shown | Removable |
-| License | Free to use | Lifetime use, 1 year of updates included (renewal ¥80/year, optional), bound to 1 domain |
+| License | Free to use | Lifetime use, no subscription or renewals, up to 3 deployments |
 
-Pro is a one-time purchase through Creem (billed in USD, ≈ $40). After
-payment the license key is emailed to you; enter it on the admin License page
-and bind your domain to activate. The buyout is a lifetime license — when the
-update period ends you simply stop receiving new versions; your installed
-version keeps working.
+Pro is a one-time purchase through Creem (¥268, billed in USD ≈ $40) —
+lifetime use, no subscription and no renewals. After payment the license key
+is emailed to you; enter it on the admin License page to activate. One
+license can activate up to 3 deployments at the same time.
+
+**[Buy Pro on Creem](https://www.creem.io/product/prod_2dng5JBQYOp2UpMNum9oc1)**
 
 Details: [pricing page](https://cloudcard.tulu.fan/pricing).
 
@@ -173,17 +174,22 @@ passes through CloudCard:
 
 Activating Pro:
 
-1. Buy Pro on the pricing page; the license key is sent to your payment email.
-2. Sign in to the admin, open the License page, enter the key and the domain
-   to bind, and activate.
-3. Free-edition limits are lifted immediately. To move to another domain,
-   deactivate first, then bind the new domain.
+1. [Buy Pro on Creem](https://www.creem.io/product/prod_2dng5JBQYOp2UpMNum9oc1); the license key is emailed to you after payment.
+2. Sign in to the admin, open the License page, enter the key and activate.
+   No domain binding — an optional deployment identifier just tells your
+   deployments apart.
+3. Free-edition limits are lifted immediately. One license activates up to
+   3 deployments; to move servers, deactivate the old deployment first to
+   free a slot, then activate the same key on the new server.
 
 ## FAQ
 
-**How long does the buyout last?** Lifetime use, with 1 year of updates
-included. After that you may renew updates for ¥80/year; if you don't, your
-installed version keeps working.
+**How long does the buyout last?** Lifetime use. ¥268 once (≈ $40), no
+subscription and no renewals — the license never expires.
+
+**How many deployments can I activate?** Up to 3 at the same time with one
+license. Moving servers? Deactivate the old deployment in its admin to free
+a slot, then activate the same key on the new server.
 
 **Is the free edition enough to start?** 10 products, 300 orders/month and
 one payment channel — enough to validate a store. Upgrade later without
