@@ -26,16 +26,16 @@
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="https://cloudcard.tulu.fan/shots/zh/home-light.png" alt="店铺首页（浅色）" width="100%"><br><sub>店铺首页 — 浅色</sub></td>
-    <td align="center" width="50%"><img src="https://cloudcard.tulu.fan/shots/zh/home-dark.png" alt="店铺首页（深色）" width="100%"><br><sub>店铺首页 — 深色</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/home-light.png" alt="店铺首页（浅色）" width="100%"><br><sub>店铺首页 — 浅色</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/home-dark.png" alt="店铺首页（深色）" width="100%"><br><sub>店铺首页 — 深色</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="https://cloudcard.tulu.fan/shots/zh/admin-dashboard.png" alt="后台总览" width="100%"><br><sub>后台总览</sub></td>
-    <td align="center"><img src="https://cloudcard.tulu.fan/shots/zh/admin-license.png" alt="授权激活" width="100%"><br><sub>授权激活</sub></td>
+    <td align="center"><img src="docs/screenshots/admin-dashboard.png" alt="后台总览" width="100%"><br><sub>后台总览</sub></td>
+    <td align="center"><img src="docs/screenshots/admin-license.png" alt="授权激活" width="100%"><br><sub>授权激活</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="https://cloudcard.tulu.fan/shots/zh/pricing.png" alt="定价页" width="100%"><br><sub>定价页</sub></td>
-    <td align="center"><img src="https://cloudcard.tulu.fan/shots/zh/home-mobile.png" alt="手机小屏" width="230"><br><sub>手机小屏</sub></td>
+    <td align="center"><img src="docs/screenshots/pricing.png" alt="定价页" width="100%"><br><sub>定价页</sub></td>
+    <td align="center"><img src="docs/screenshots/home-mobile.png" alt="手机小屏" width="230"><br><sub>手机小屏</sub></td>
   </tr>
 </table>
 

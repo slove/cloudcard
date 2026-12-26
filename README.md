@@ -27,16 +27,16 @@ number and email. Your data stays on your own server.
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="https://cloudcard.tulu.fan/shots/en/home-light.png" alt="Storefront, light theme" width="100%"><br><sub>Storefront — light</sub></td>
-    <td align="center" width="50%"><img src="https://cloudcard.tulu.fan/shots/en/home-dark.png" alt="Storefront, dark theme" width="100%"><br><sub>Storefront — dark</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/en/home-light.png" alt="Storefront, light theme" width="100%"><br><sub>Storefront — light</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/en/home-dark.png" alt="Storefront, dark theme" width="100%"><br><sub>Storefront — dark</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="https://cloudcard.tulu.fan/shots/en/admin-dashboard.png" alt="Admin dashboard" width="100%"><br><sub>Admin dashboard</sub></td>
-    <td align="center"><img src="https://cloudcard.tulu.fan/shots/en/admin-license.png" alt="License activation" width="100%"><br><sub>License activation</sub></td>
+    <td align="center"><img src="docs/screenshots/en/admin-dashboard.png" alt="Admin dashboard" width="100%"><br><sub>Admin dashboard</sub></td>
+    <td align="center"><img src="docs/screenshots/en/admin-license.png" alt="License activation" width="100%"><br><sub>License activation</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="https://cloudcard.tulu.fan/shots/en/pricing.png" alt="Pricing page" width="100%"><br><sub>Pricing</sub></td>
-    <td align="center"><img src="https://cloudcard.tulu.fan/shots/en/home-mobile.png" alt="Storefront on mobile" width="230"><br><sub>Mobile</sub></td>
+    <td align="center"><img src="docs/screenshots/en/pricing.png" alt="Pricing page" width="100%"><br><sub>Pricing</sub></td>
+    <td align="center"><img src="docs/screenshots/en/home-mobile.png" alt="Storefront on mobile" width="230"><br><sub>Mobile</sub></td>
   </tr>
 </table>
 
