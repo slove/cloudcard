@@ -1,0 +1,127 @@
+name: Publish
+
+# One workflow does everything: publish the v1.0.0 Release, sync screenshots
+# into the repo, and deploy the Pages landing page. Binaries are built
+# privately (closed source) and hosted on the demo site; this workflow
+# fetches, verifies and publishes them.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag"
+        required: true
+        default: "v1.0.0"
+  push:
+    branches:
+      - main
+    paths:
+      - "docs/**"
+      - ".github/workflows/publish.yml"
+      - ".github/release-notes-*.md"
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve tag
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.ref_type }}" = "tag" ]; then
+            echo "tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=v1.0.0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download and verify binaries
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          mkdir -p dist && cd dist
+          for f in cloudcard-linux-amd64 cloudcard-linux-arm64 SHA256SUMS; do
+            curl -fsSL -o "$f" "https://cloudcard.tulu.fan/releases/${TAG}/${f}"
+          done
+          sha256sum -c SHA256SUMS
+          ls -la
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          NOTES=".github/release-notes-${TAG}.md"
+          if [ ! -f "$NOTES" ]; then
+            printf 'CloudCard %s\n\nLive demo: https://cloudcard.tulu.fan\n' "$TAG" > "$NOTES"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/cloudcard-linux-amd64 dist/cloudcard-linux-arm64 dist/SHA256SUMS --clobber
+            gh release edit "$TAG" --title "CloudCard ${TAG}" --notes-file "$NOTES"
+          else
+            gh release create "$TAG" dist/cloudcard-linux-amd64 dist/cloudcard-linux-arm64 dist/SHA256SUMS \
+              --title "CloudCard ${TAG}" --notes-file "$NOTES"
+          fi
+
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download screenshots
+        run: |
+          mkdir -p docs/screenshots/en
+          for f in home-light home-dark home-mobile admin-dashboard admin-license pricing; do
+            curl -fsSL -o "docs/screenshots/${f}.png" "https://cloudcard.tulu.fan/shots/zh/${f}.png"
+            curl -fsSL -o "docs/screenshots/en/${f}.png" "https://cloudcard.tulu.fan/shots/en/${f}.png"
+          done
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          if git diff --cached --quiet; then
+            echo "Screenshots unchanged"
+          else
+            git commit -m "Sync screenshots from demo site [skip ci]"
+            git push
+          fi
+
+  pages:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch screenshots into docs
+        run: |
+          mkdir -p docs/screenshots/en
+          for f in home-light home-dark home-mobile admin-dashboard admin-license pricing; do
+            curl -fsSL -o "docs/screenshots/${f}.png" "https://cloudcard.tulu.fan/shots/zh/${f}.png"
+            curl -fsSL -o "docs/screenshots/en/${f}.png" "https://cloudcard.tulu.fan/shots/en/${f}.png"
+          done
+
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
