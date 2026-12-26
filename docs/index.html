@@ -127,7 +127,7 @@
   .plan .btn{margin-top:auto;width:100%}
   .plans-note{text-align:center;color:var(--muted);font-size:14px;margin-top:24px}
 
-  /* ---------- install / status / faq ---------- */
+  /* ---------- install / faq ---------- */
   .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:34px}
   .install-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:36px;align-items:center}
   .install-grid h2{font-size:26px;font-weight:700;letter-spacing:-.01em}
@@ -139,10 +139,6 @@
   .copy-btn{position:absolute;top:12px;right:12px;height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--muted);font-size:12.5px;cursor:pointer;font-family:inherit}
   .copy-btn:hover{color:var(--text)}
 
-  .status{background:var(--warn-soft);border:1px solid var(--border);border-radius:var(--radius);padding:30px 34px;display:flex;gap:18px}
-  .status .ic{width:42px;height:42px;flex:none;border-radius:12px;background:var(--panel);border:1px solid var(--border);color:var(--warn);display:grid;place-items:center}
-  .status h3{font-size:16.5px;font-weight:650}
-  .status ul{margin:10px 0 0 18px;color:var(--muted);font-size:14.5px;display:grid;gap:6px}
 
   .faq{max-width:820px;margin:0 auto;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
   .faq details + details{border-top:1px solid var(--border)}
@@ -178,8 +174,7 @@
     .stat:nth-child(3){border-left:none}
     .stat:nth-child(n+3){border-top:1px solid var(--border)}
     .card,.plan,.panel{padding:24px}
-    .status{padding:24px;flex-direction:column}
-    .gallery{padding:14px}
+      .gallery{padding:14px}
     .gallery .stage{min-height:220px}
     .hero-cta .btn{flex:1 1 100%}
     .code{padding:16px}
@@ -190,12 +185,6 @@
 </style>
 </head>
 <body>
-<!--
-  CloudCard landing page (GitHub Pages). Single file, no external dependencies.
-  Screenshots are served from https://cloudcard.tulu.fan/shots/{zh,en}/...
-  TODO after the GitHub repo is created: point DOWNLOAD_URL (in the script
-  below) at https://github.com/<owner>/<repo>/releases
--->
 <header>
   <div class="wrap bar">
     <a class="brand" href="#top">
@@ -372,21 +361,6 @@ PUBLIC_BASE_URL=https://shop.example.com \
     </div>
   </section>
 
-  <!-- Honest status -->
-  <section id="status">
-    <div class="status">
-      <span class="ic"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
-      <div>
-        <h3 data-i18n="status_title">Current status, stated plainly</h3>
-        <ul>
-          <li data-i18n="status_1">Creem license verification has not yet been validated end-to-end with real production keys; the first real purchases double as its live verification.</li>
-          <li data-i18n="status_2">The EPay channel is implemented and covered by simulated-callback tests, but has not been run with a real merchant account yet.</li>
-          <li data-i18n="status_3">USDT checkout shows receiving instructions, but there is no built-in on-chain listener for automatic confirmation yet.</li>
-          <li data-i18n="status_4">No delivery email yet (no SMTP) — buyers retrieve cards via order lookup with order number + email.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
 
   <!-- FAQ -->
   <section id="faq">
@@ -427,8 +401,6 @@ PUBLIC_BASE_URL=https://shop.example.com \
 <script>
 (function(){
   "use strict";
-  /* TODO: after the GitHub repo is created, set this to
-     https://github.com/<owner>/<repo>/releases */
   var DOWNLOAD_URL = "https://github.com/slove/cloudcard/releases";
   var SHOTS_BASE = "https://cloudcard.tulu.fan/shots";
 
@@ -487,11 +459,6 @@ PUBLIC_BASE_URL=https://shop.example.com \
       inst_title:"Running in a minute",
       inst_p:"Download the binary for your architecture (Linux amd64 / arm64), set a password and a secret key, and start it. Put Nginx or Caddy in front for HTTPS in production — systemd and Docker Compose examples are in the README.",
       inst_download:"Download", inst_demo:"Live demo", copy:"Copy", copied:"Copied",
-      status_title:"Current status, stated plainly",
-      status_1:"Creem license verification has not yet been validated end-to-end with real production keys; the first real purchases double as its live verification.",
-      status_2:"The EPay channel is implemented and covered by simulated-callback tests, but has not been run with a real merchant account yet.",
-      status_3:"USDT checkout shows receiving instructions, but there is no built-in on-chain listener for automatic confirmation yet.",
-      status_4:"No delivery email yet (no SMTP) — buyers retrieve cards via order lookup with order number + email.",
       faq_title:"FAQ",
       faq:[
         ["How long does the buyout last?","Lifetime use. ¥268 once (≈ $40), no subscription and no renewals — the license never expires."],
@@ -553,11 +520,6 @@ PUBLIC_BASE_URL=https://shop.example.com \
       inst_title:"一分钟跑起来",
       inst_p:"下载对应架构的二进制（Linux amd64 / arm64），设好密码与密钥即可启动。生产环境在前面套 Nginx 或 Caddy 做 HTTPS；systemd 与 Docker Compose 示例见 README。",
       inst_download:"下载", inst_demo:"在线演示", copy:"复制", copied:"已复制",
-      status_title:"当前状态，如实说明",
-      status_1:"Creem 授权校验尚未用真实生产密钥做端到端验证，最初几笔真实购买同时也是它的线上验证。",
-      status_2:"易支付通道已实现并有模拟回调测试覆盖，但尚未用真实商户账号验证。",
-      status_3:"USDT 下单页能展示收款信息，但暂无内置链上监听做自动到账确认。",
-      status_4:"暂无发货邮件（未接 SMTP），买家凭订单号 + 邮箱在订单查询页取卡。",
       faq_title:"常见问题",
       faq:[
         ["买断后能用多久？","终身使用。¥268 一次买断（约 $40），无订阅无续费，授权永不过期。"],

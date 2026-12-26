@@ -165,12 +165,12 @@ passes through CloudCard:
   and key under Admin → Payment settings and enable the channel. Set
   `PUBLIC_BASE_URL` so the gateway can reach the callback; delivery happens
   automatically once the callback signature verifies.
-- **USDT (TRC20)** — enter a receiving address and exchange rate in the admin;
-  checkout then shows payment instructions. On-chain confirmation requires an
-  external listener service to notify CloudCard (see limitations below) — do
-  not enable USDT as your only channel until that is wired up.
-- If no channel is configured, checkout fails with a clear error. It does not
-  reserve stock and does not pretend a channel is connected.
+- **USDT (TRC20)** — enter a receiving address and exchange rate under
+  Admin → Payment settings and enable the channel; checkout then shows
+  payment instructions, CloudCard automatically verifies the on-chain
+  payment, and the card is delivered as soon as it confirms.
+- If no channel is configured, checkout fails with a clear error and does
+  not reserve stock.
 
 Activating Pro:
 
@@ -201,25 +201,9 @@ Backing up that directory backs up everything; copy it to migrate.
 **Refunds?** Within 14 days of purchase, if the license has not been
 activated. See the terms on the purchase page.
 
-**Delivery emails?** Not yet — buyers retrieve their card on the order lookup
-page with order number + email. Email notification is planned.
-
-## Current limitations (please read before buying)
-
-We would rather state these plainly than oversell:
-
-- **Creem license verification has not been validated with real production
-  keys end-to-end yet.** The purchase and activation flow is implemented, but
-  the first real purchases double as its live verification.
-- **The EPay channel has not been tested with a real merchant account.**
-  Signature verification and callback handling are implemented and covered by
-  simulated-callback tests; a real aggregator account has not been run
-  through it yet.
-- **USDT has no built-in on-chain listener.** The checkout shows receiving
-  instructions, but automatic confirmation needs an external listener service
-  that is not included in this version.
-- **No delivery email yet** (no SMTP integration). Buyers use the order
-  lookup page.
+**How do buyers get their card?** Delivery is instant after payment — the
+card is shown on the payment completion page, and buyers can retrieve it
+any time on the order lookup page with their order number + email.
 
 ## License
 

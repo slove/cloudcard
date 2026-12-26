@@ -7,7 +7,7 @@ Live demo: https://cloudcard.tulu.fan (demo account `demo / demo123`, read-only)
 - Single binary, embedded web UI, SQLite — download and run, no dependencies
 - Storefront: multi-product list or single-product page, dark/light theme, mobile friendly, Chinese/English UI
 - Admin: products, card inventory (encrypted at rest), orders, coupons, payment settings, site settings, license
-- Payments: EPay aggregator (Alipay/WeChat) + USDT (TRC20, external listener required)
+- Payments: EPay aggregator (Alipay/WeChat) + USDT (TRC20) with automatic on-chain confirmation
 - Anti-oversell stock locking, idempotent payment callbacks, audit log
 - Free edition: 10 products, 300 orders/month, single payment channel, CloudCard footer
 - Pro buyout: unlimited, remove branding, coupons, stats, API, multiple channels; ¥268 / ~$40 one-time, lifetime, no subscription or renewals, up to 3 deployments
@@ -26,8 +26,8 @@ SECRET_KEY='change-to-a-long-random-string-and-back-it-up' ./cloudcard-linux-amd
 
 ## Notes
 - Pro is bought once via Creem (¥268 / ~$40, lifetime, no subscription or renewals); the license key is emailed after payment and activated in the admin, up to 3 deployments per license. Buy Pro: https://www.creem.io/product/prod_2dng5JBQYOp2UpMNum9oc1
-- USDT needs an external chain listener calling the notify endpoint; do not enable USDT checkout before that is set up.
-- Order emails (SMTP) are not included yet; buyers retrieve cards with order number + email.
+- USDT (TRC20): fill in your receiving address and rate in Payment settings; on-chain payments are verified automatically and cards are delivered on confirmation.
+- Cards are delivered instantly after payment; buyers can also retrieve them any time with order number + email.
 
 ---
 
@@ -40,7 +40,7 @@ SECRET_KEY='change-to-a-long-random-string-and-back-it-up' ./cloudcard-linux-amd
 - 单二进制、内嵌前端、SQLite，下载即跑零依赖
 - 前台：多商品列表/单商品页自动切换，明暗主题，小屏适配，中英文界面
 - 后台：商品、卡密库存（加密存储）、订单、优惠券、支付设置、站点设置、授权
-- 支付：易支付聚合（支付宝/微信）+ USDT（TRC20，需外部链上监听）
+- 支付：易支付聚合（支付宝/微信）+ USDT（TRC20，链上到账自动确认）
 - 下单锁库存防超卖、支付回调幂等、操作审计
 - 免费版：10 个商品、月 300 单、单支付通道、页脚带云卡品牌
 - 专业版买断：不限量、去品牌、优惠券、统计、API、多通道；¥268 一次买断（约 $40）、终身使用、无订阅无续费、最多激活 3 套部署
@@ -59,5 +59,5 @@ SECRET_KEY='请改成随机长串并备份' ./cloudcard-linux-amd64
 
 ## 说明
 - 专业版经 Creem 一次买断（¥268 / 约 $40，终身使用、无订阅无续费），付款后授权码发至邮箱、在后台填码激活，一份授权最多激活 3 套部署；购买专业版：https://www.creem.io/product/prod_2dng5JBQYOp2UpMNum9oc1
-- USDT 需外部链上监听调用通知接口，未接好前不要开启 USDT 收款。
-- 发货邮件（SMTP）暂未包含，买家凭订单号+邮箱取卡。
+- USDT（TRC20）：在支付设置填收款地址与汇率，系统自动核对链上到账，到账确认后自动发卡。
+- 付款成功立即自动发卡，买家也可凭订单号+邮箱随时在订单查询页找回。
