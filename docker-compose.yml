@@ -1,0 +1,23 @@
+# 云卡 CloudCard Docker 部署
+# 先从 Releases 下载对应架构二进制，改名为 cloudcard 放在本目录，
+# 再改好下面三处占位值，执行 docker compose up -d
+services:
+  cloudcard:
+    image: alpine:3.20
+    container_name: cloudcard
+    restart: unless-stopped
+    command: ["/app/cloudcard"]
+    ports:
+      - "8080:8080"
+    environment:
+      ADDR: ":8080"
+      DATA_DIR: "/data"
+      ADMIN_USERNAME: "admin"
+      # 首次启动管理员密码（登录后请立即改密；之后可删掉这一行）
+      ADMIN_PASSWORD: "请改成强密码"
+      # 卡密加密密钥：请改成随机长串并妥善备份，丢了卡密无法解密
+      SECRET_KEY: "请改成随机长串"
+      PUBLIC_BASE_URL: "https://shop.example.com"
+    volumes:
+      - ./cloudcard:/app/cloudcard:ro
+      - ./data:/data

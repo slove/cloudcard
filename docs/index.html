@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudCard 云卡 — Self-hosted digital goods store with automatic delivery</title>
+<meta name="description" content="CloudCard is a self-hosted auto-delivery store for license keys, membership codes and redeem codes. Single binary, SQLite, free edition available, Pro ¥268 one-time.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M23 21h-9.5a4.5 4.5 0 1 1 .6-8.96A6 6 0 0 1 25.6 15 3.6 3.6 0 0 1 23 21z' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f3f4f6; --panel:#ffffff; --panel-muted:#f8f9fb;
+    --text:#232833; --muted:#6b7280; --faint:#9aa1ad;
+    --border:#e5e7eb; --border-strong:#d8dce3;
+    --accent:#2563eb; --accent-hover:#1d4fd0; --accent-soft:#eef3fe; --on-accent:#ffffff;
+    --ok:#1f9d55; --warn:#b45309; --warn-soft:#fdf6ec;
+    --code-bg:#f6f7f9; --shadow:0 18px 44px rgba(28,35,52,.10),0 2px 8px rgba(28,35,52,.06);
+    --radius:20px;
+  }
+  html[data-theme="dark"]{
+    --bg:#101216; --panel:#171a20; --panel-muted:#1c2028;
+    --text:#e7e9ee; --muted:#9aa1ad; --faint:#6e7684;
+    --border:rgba(255,255,255,.09); --border-strong:rgba(255,255,255,.16);
+    --accent:#5b8cff; --accent-hover:#74a0ff; --accent-soft:rgba(91,140,255,.13); --on-accent:#ffffff;
+    --ok:#3fb97a; --warn:#e0a458; --warn-soft:rgba(224,164,88,.10);
+    --code-bg:#12151b; --shadow:0 18px 44px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;
+    transition:background .25s ease,color .25s ease;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  svg.icon{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- top bar ---------- */
+  header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .bar{display:flex;align-items:center;gap:14px;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:650;font-size:17px;letter-spacing:.01em}
+  .brand:hover{text-decoration:none}
+  .brand .mark{width:32px;height:32px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:#fff}
+  .brand .mark svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .brand small{color:var(--muted);font-weight:500;font-size:13px;margin-left:2px}
+  nav.main{margin-left:auto;display:flex;align-items:center;gap:26px}
+  nav.main a{color:var(--muted);font-size:14.5px}
+  nav.main a:hover{color:var(--text);text-decoration:none}
+  .bar-actions{display:flex;align-items:center;gap:8px;margin-left:26px}
+  .ghost-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--muted);font-size:13.5px;cursor:pointer;font-family:inherit}
+  .ghost-btn:hover{color:var(--text);border-color:var(--border-strong)}
+  .ghost-btn svg{width:16px;height:16px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 22px;border-radius:999px;font-size:15px;font-weight:600;border:1px solid transparent;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .btn:hover{text-decoration:none}
+  .btn svg{width:17px;height:17px}
+  .btn-primary{background:var(--accent);color:var(--on-accent)}
+  .btn-primary:hover{background:var(--accent-hover)}
+  .btn-secondary{background:var(--panel);color:var(--text);border-color:var(--border-strong)}
+  .btn-secondary:hover{border-color:var(--faint)}
+  .btn-sm{height:36px;padding:0 16px;font-size:14px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:72px 0 8px;text-align:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--muted);font-size:13px}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+  h1{font-size:clamp(32px,5.2vw,52px);line-height:1.18;font-weight:720;letter-spacing:-.015em;margin:26px auto 0;max-width:820px}
+  h1 .accent{color:var(--accent)}
+  .hero-sub{margin:20px auto 0;max-width:680px;color:var(--muted);font-size:17.5px}
+  .hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+  .hero-meta{margin-top:18px;color:var(--faint);font-size:13.5px}
+  .hero-meta b{color:var(--muted);font-weight:600}
+
+  .shot-frame{margin:52px auto 0;max-width:1020px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;text-align:left}
+  .shot-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border)}
+  .shot-bar i{width:11px;height:11px;border-radius:50%;background:var(--border-strong);display:block}
+  .shot-bar .url{margin-left:10px;flex:1;max-width:420px;height:26px;line-height:26px;padding:0 12px;border-radius:7px;background:var(--panel-muted);border:1px solid var(--border);color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .shot-frame img{display:block;width:100%;height:auto}
+
+  /* ---------- stats strip ---------- */
+  .stats{margin:56px auto 0;max-width:1020px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);display:grid;grid-template-columns:repeat(4,1fr)}
+  .stat{padding:26px 20px;text-align:center}
+  .stat + .stat{border-left:1px solid var(--border)}
+  .stat .num{font-size:27px;font-weight:720;letter-spacing:-.01em}
+  .stat .num span{color:var(--accent)}
+  .stat .lbl{margin-top:4px;color:var(--muted);font-size:13.5px}
+
+  /* ---------- sections ---------- */
+  section{padding:84px 0 0}
+  .sec-head{text-align:center;max-width:640px;margin:0 auto 44px}
+  .sec-head h2{font-size:clamp(25px,3.4vw,34px);font-weight:700;letter-spacing:-.01em}
+  .sec-head p{margin-top:12px;color:var(--muted);font-size:16px}
+
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:28px}
+  .card .ic{width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+  .card h3{margin-top:18px;font-size:16.5px;font-weight:650}
+  .card p{margin-top:8px;color:var(--muted);font-size:14.5px}
+
+  /* ---------- gallery ---------- */
+  .tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:26px}
+  .tab{height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--muted);font-size:14px;cursor:pointer;font-family:inherit}
+  .tab:hover{color:var(--text);border-color:var(--border-strong)}
+  .tab.active{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:600}
+  .gallery{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .gallery .stage{display:grid;place-items:center;background:var(--panel-muted);border:1px solid var(--border);border-radius:14px;min-height:320px;overflow:hidden}
+  .gallery img{display:block;max-width:100%;max-height:620px;width:auto;height:auto}
+  .gallery img.wide{width:100%}
+  .gallery figcaption{text-align:center;color:var(--muted);font-size:14px;padding-top:16px}
+
+  /* ---------- pricing ---------- */
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:880px;margin:0 auto;align-items:stretch}
+  .plan{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:34px;display:flex;flex-direction:column}
+  .plan.pro{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
+  .plan .tag{align-self:flex-start;padding:3px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:650}
+  .plan .tag.free{background:var(--panel-muted);color:var(--muted);border:1px solid var(--border)}
+  .plan h3{margin-top:16px;font-size:19px;font-weight:680}
+  .plan .price{margin-top:10px;font-size:40px;font-weight:740;letter-spacing:-.02em;line-height:1.1}
+  .plan .price small{font-size:14.5px;font-weight:500;color:var(--muted);letter-spacing:0}
+  .plan .desc{margin-top:10px;color:var(--muted);font-size:14.5px}
+  .plan ul{list-style:none;margin:24px 0 30px;display:grid;gap:11px}
+  .plan li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}
+  .plan li svg{width:17px;height:17px;margin-top:3px;color:var(--ok)}
+  .plan li.off{color:var(--faint)}
+  .plan li.off svg{color:var(--faint)}
+  .plan .btn{margin-top:auto;width:100%}
+  .plans-note{text-align:center;color:var(--muted);font-size:14px;margin-top:24px}
+
+  /* ---------- install / status / faq ---------- */
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:34px}
+  .install-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:36px;align-items:center}
+  .install-grid h2{font-size:26px;font-weight:700;letter-spacing:-.01em}
+  .install-grid p{margin-top:12px;color:var(--muted);font-size:15px}
+  .install-grid .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+  .code{position:relative;background:var(--code-bg);border:1px solid var(--border);border-radius:14px;padding:20px 22px;overflow-x:auto}
+  .code pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:13.5px;line-height:1.75;color:var(--text);white-space:pre}
+  .code .c{color:var(--faint)}
+  .copy-btn{position:absolute;top:12px;right:12px;height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--muted);font-size:12.5px;cursor:pointer;font-family:inherit}
+  .copy-btn:hover{color:var(--text)}
+
+  .status{background:var(--warn-soft);border:1px solid var(--border);border-radius:var(--radius);padding:30px 34px;display:flex;gap:18px}
+  .status .ic{width:42px;height:42px;flex:none;border-radius:12px;background:var(--panel);border:1px solid var(--border);color:var(--warn);display:grid;place-items:center}
+  .status h3{font-size:16.5px;font-weight:650}
+  .status ul{margin:10px 0 0 18px;color:var(--muted);font-size:14.5px;display:grid;gap:6px}
+
+  .faq{max-width:820px;margin:0 auto;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  .faq details + details{border-top:1px solid var(--border)}
+  .faq summary{padding:20px 26px;font-weight:600;font-size:15.5px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary .chev{color:var(--faint);transition:transform .2s ease}
+  .faq details[open] summary .chev{transform:rotate(180deg)}
+  .faq .a{padding:0 26px 22px;color:var(--muted);font-size:14.5px}
+
+  .cta-band{margin-top:84px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:52px 34px;text-align:center}
+  .cta-band h2{font-size:clamp(24px,3.2vw,32px);font-weight:700;letter-spacing:-.01em}
+  .cta-band p{margin:14px auto 0;max-width:560px;color:var(--muted)}
+  .cta-band .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+
+  footer{margin-top:84px;border-top:1px solid var(--border);padding:36px 0 44px}
+  .foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .foot nav{margin-left:auto;display:flex;gap:24px;flex-wrap:wrap}
+  .foot nav a{color:var(--muted);font-size:14px}
+  .foot .copy{width:100%;color:var(--faint);font-size:13px;margin-top:14px}
+
+  @media (max-width:900px){
+    .features{grid-template-columns:1fr 1fr}
+    .install-grid{grid-template-columns:1fr}
+    nav.main{display:none}
+    .bar-actions{margin-left:auto}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 16px}
+    .hero{padding-top:48px}
+    section{padding-top:60px}
+    .features,.plans{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1fr}
+    .stat:nth-child(3){border-left:none}
+    .stat:nth-child(n+3){border-top:1px solid var(--border)}
+    .card,.plan,.panel{padding:24px}
+    .status{padding:24px;flex-direction:column}
+    .gallery{padding:14px}
+    .gallery .stage{min-height:220px}
+    .hero-cta .btn{flex:1 1 100%}
+    .code{padding:16px}
+    .code pre{font-size:11.5px}
+    .brand small{display:none}
+    .foot nav{margin-left:0}
+  }
+</style>
+</head>
+<body>
+<!--
+  CloudCard landing page (GitHub Pages). Single file, no external dependencies.
+  Screenshots are served from https://cloudcard.tulu.fan/shots/{zh,en}/...
+  TODO after the GitHub repo is created: point DOWNLOAD_URL (in the script
+  below) at https://github.com/<owner>/<repo>/releases
+-->
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top">
+      <span class="mark"><svg viewBox="0 0 24 24"><path d="M17.5 18h-7a4 4 0 1 1 .55-7.97A5.5 5.5 0 0 1 21.6 12 3.4 3.4 0 0 1 17.5 18z"/></svg></span>
+      CloudCard<small>云卡</small>
+    </a>
+    <nav class="main">
+      <a href="#features" data-i18n="nav_features">Features</a>
+      <a href="#screenshots" data-i18n="nav_shots">Screenshots</a>
+      <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
+      <a href="#install" data-i18n="nav_install">Install</a>
+      <a href="#faq" data-i18n="nav_faq">FAQ</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="ghost-btn" id="langBtn" type="button" aria-label="Switch language">中文</button>
+      <button class="ghost-btn" id="themeBtn" type="button" aria-label="Toggle theme">
+        <svg class="icon" viewBox="0 0 24 24" id="themeIcon"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="https://cloudcard.tulu.fan" data-i18n="nav_demo">Live demo</a>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+  <!-- Hero -->
+  <div class="hero">
+    <span class="eyebrow"><span class="dot"></span><span data-i18n="hero_eyebrow">v1.0.0 · Free edition available · Self-hosted</span></span>
+    <h1 data-i18n-html="hero_title">Sell digital goods,<br><span class="accent">delivered automatically.</span></h1>
+    <p class="hero-sub" data-i18n="hero_sub">CloudCard is a self-hosted store for license keys, membership codes and redeem codes. One binary, embedded frontend, SQLite storage — buyers pay and receive their card secret instantly, and your data never leaves your server.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="https://cloudcard.tulu.fan">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        <span data-i18n="cta_demo">Try the live demo</span>
+      </a>
+      <a class="btn btn-secondary" href="#" data-download>
+        <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span data-i18n="cta_download">Download free edition</span>
+      </a>
+      <a class="btn btn-secondary" href="https://cloudcard.tulu.fan/pricing" data-i18n="cta_pricing">Pricing</a>
+    </div>
+    <p class="hero-meta" data-i18n-html="hero_meta">Demo admin <b>demo / demo123</b> (read-only) · Linux amd64 / arm64 · No database to install</p>
+
+    <figure class="shot-frame">
+      <div class="shot-bar"><i></i><i></i><i></i><span class="url">cloudcard.tulu.fan</span></div>
+      <img id="heroShot" src="https://cloudcard.tulu.fan/shots/en/home-light.png" alt="CloudCard storefront">
+    </figure>
+
+    <div class="stats">
+      <div class="stat"><div class="num">1</div><div class="lbl" data-i18n="stat1">single binary, frontend embedded</div></div>
+      <div class="stat"><div class="num">10 <span>/</span> 300</div><div class="lbl" data-i18n="stat2">free products / orders per month</div></div>
+      <div class="stat"><div class="num">¥268</div><div class="lbl" data-i18n="stat3">Pro one-time buyout, ≈ $40</div></div>
+      <div class="stat"><div class="num">100<span>%</span></div><div class="lbl" data-i18n="stat4">data on your own server</div></div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <section id="features">
+    <div class="sec-head">
+      <h2 data-i18n="feat_title">Everything a card store needs</h2>
+      <p data-i18n="feat_sub">From storefront to stock, orders and payments — complete out of the box, without a plugin stack to maintain.</p>
+    </div>
+    <div class="features">
+      <div class="card">
+        <span class="ic"><svg class="icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+        <h3 data-i18n="f1_t">One binary, zero dependencies</h3>
+        <p data-i18n="f1_p">Download, run, done. The frontend is embedded and SQLite is built in — no database server, no runtime, no build step. Docker and systemd examples included.</p>
+      </div>
+      <div class="card">
+        <span class="ic"><svg class="icon" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9.5-9.5"/><path d="m15.5 7.5 3 3"/></svg></span>
+        <h3 data-i18n="f2_t">Automatic, correct delivery</h3>
+        <p data-i18n="f2_p">Stock is reserved transactionally at checkout so concurrent orders never oversell. Payment callbacks are idempotent — a repeated notification never delivers twice. Unpaid orders release stock on timeout.</p>
+      </div>
+      <div class="card">
+        <span class="ic"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></span>
+        <h3 data-i18n="f3_t">Storefront that adapts</h3>
+        <p data-i18n="f3_p">Selling one product? The homepage becomes a single-product page with plan cards instead of an empty list. Categories, search, light/dark themes and a proper mobile layout included.</p>
+      </div>
+      <div class="card">
+        <span class="ic"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span>
+        <h3 data-i18n="f4_t">Complete merchant admin</h3>
+        <p data-i18n="f4_p">Dashboard, products and plans, card inventory with bulk import and masked display, orders, coupons, payment and site settings, license activation, audit log.</p>
+      </div>
+      <div class="card">
+        <span class="ic"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+        <h3 data-i18n="f5_t">Your money, your channels</h3>
+        <p data-i18n="f5_p">Sales settle through your own payment channels — Alipay / WeChat Pay via an EPay-compatible aggregator, plus USDT (TRC20) receiving. CloudCard never touches your revenue.</p>
+      </div>
+      <div class="card">
+        <span class="ic"><svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><polyline points="9 11.5 11 13.5 15 9.5"/></svg></span>
+        <h3 data-i18n="f6_t">Secrets stay secret</h3>
+        <p data-i18n="f6_p">Card secrets are AES-GCM encrypted at rest. Hashed admin password, server-side sessions, login rate limiting — and no default password in the release build.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screenshots -->
+  <section id="screenshots">
+    <div class="sec-head">
+      <h2 data-i18n="shots_title">Screenshots</h2>
+      <p data-i18n="shots_sub">Real screens from the demo store — light and dark, desktop and mobile.</p>
+    </div>
+    <div class="tabs" id="shotTabs" role="tablist"></div>
+    <figure class="gallery">
+      <div class="stage"><img id="galleryImg" src="https://cloudcard.tulu.fan/shots/en/home-light.png" alt=""></div>
+      <figcaption id="galleryCap"></figcaption>
+    </figure>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing">
+    <div class="sec-head">
+      <h2 data-i18n="price_title">Free to start, one-time to own</h2>
+      <p data-i18n="price_sub">No subscription. Pro is a lifetime buyout — updates are included for a year and renewable only if you want them.</p>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <span class="tag free" data-i18n="free_tag">Free edition</span>
+        <h3 data-i18n="free_name">Free</h3>
+        <div class="price">¥0 <small data-i18n="free_per">forever</small></div>
+        <p class="desc" data-i18n="free_desc">For validating a store and selling your first cards.</p>
+        <ul>
+          <li><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="free_1">Up to 10 products</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="free_2">Up to 300 orders / month</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="free_3">1 payment channel</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="free_4">Basic statistics</span></li>
+          <li class="off"><svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="free_5">Footer shows “Powered by CloudCard”</span></li>
+          <li class="off"><svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="free_6">No coupons</span></li>
+        </ul>
+        <a class="btn btn-secondary" href="#" data-download data-i18n="free_cta">Download free edition</a>
+      </div>
+      <div class="plan pro">
+        <span class="tag" data-i18n="pro_tag">Recommended</span>
+        <h3 data-i18n="pro_name">Pro</h3>
+        <div class="price">¥268 <small data-i18n="pro_per">one-time · ≈ $40 via Creem</small></div>
+        <p class="desc" data-i18n="pro_desc">Lifetime use on 1 domain, 1 year of updates included. Renew updates for ¥80/year only if you want new versions.</p>
+        <ul>
+          <li><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pro_1">Unlimited products and orders</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pro_2">Multiple payment channels</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pro_3">Coupons</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pro_4">Full statistics and API</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pro_5">Footer branding removable</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pro_6">Lifetime use · 1 year of updates</span></li>
+        </ul>
+        <a class="btn btn-primary" href="https://cloudcard.tulu.fan/pricing" data-i18n="pro_cta">Buy Pro</a>
+      </div>
+    </div>
+    <p class="plans-note" data-i18n="price_note">Upgrading keeps all your data. Refund within 14 days if the license is not yet activated — see the purchase page terms.</p>
+  </section>
+
+  <!-- Install -->
+  <section id="install">
+    <div class="panel install-grid">
+      <div>
+        <h2 data-i18n="inst_title">Running in a minute</h2>
+        <p data-i18n="inst_p">Download the binary for your architecture (Linux amd64 / arm64), set a password and a secret key, and start it. Put Nginx or Caddy in front for HTTPS in production — systemd and Docker Compose examples are in the README.</p>
+        <div class="row">
+          <a class="btn btn-primary" href="#" data-download>
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="inst_download">Download</span>
+          </a>
+          <a class="btn btn-secondary" href="https://cloudcard.tulu.fan" data-i18n="inst_demo">Live demo</a>
+        </div>
+      </div>
+      <div class="code">
+        <button class="copy-btn" id="copyBtn" type="button" data-i18n="copy">Copy</button>
+<pre id="installCode">chmod +x cloudcard-linux-amd64
+ADMIN_PASSWORD='change-me-strong' \
+SECRET_KEY='long-random-string-back-it-up' \
+DATA_DIR=/opt/cloudcard/data \
+PUBLIC_BASE_URL=https://shop.example.com \
+./cloudcard-linux-amd64
+<span class="c"># storefront :8080 · admin /admin/login</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Honest status -->
+  <section id="status">
+    <div class="status">
+      <span class="ic"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
+      <div>
+        <h3 data-i18n="status_title">Current status, stated plainly</h3>
+        <ul>
+          <li data-i18n="status_1">Creem license verification has not yet been validated end-to-end with real production keys; the first real purchases double as its live verification.</li>
+          <li data-i18n="status_2">The EPay channel is implemented and covered by simulated-callback tests, but has not been run with a real merchant account yet.</li>
+          <li data-i18n="status_3">USDT checkout shows receiving instructions, but there is no built-in on-chain listener for automatic confirmation yet.</li>
+          <li data-i18n="status_4">No delivery email yet (no SMTP) — buyers retrieve cards via order lookup with order number + email.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="sec-head">
+      <h2 data-i18n="faq_title">FAQ</h2>
+    </div>
+    <div class="faq" id="faqList"></div>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta-band">
+    <h2 data-i18n="cta_title">Open your card store today</h2>
+    <p data-i18n="cta_p">Start free on your own server, and buy out Pro when the orders come in. Your data, your channels, your store.</p>
+    <div class="row">
+      <a class="btn btn-primary" href="https://cloudcard.tulu.fan" data-i18n="cta_demo2">Try the live demo</a>
+      <a class="btn btn-secondary" href="#" data-download data-i18n="cta_download2">Download free edition</a>
+      <a class="btn btn-secondary" href="https://cloudcard.tulu.fan/pricing" data-i18n="cta_pricing2">See pricing</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#top">
+      <span class="mark"><svg viewBox="0 0 24 24"><path d="M17.5 18h-7a4 4 0 1 1 .55-7.97A5.5 5.5 0 0 1 21.6 12 3.4 3.4 0 0 1 17.5 18z"/></svg></span>
+      CloudCard<small>云卡</small>
+    </a>
+    <nav>
+      <a href="https://cloudcard.tulu.fan" data-i18n="foot_demo">Live demo</a>
+      <a href="https://cloudcard.tulu.fan/pricing" data-i18n="foot_pricing">Pricing</a>
+      <a href="#" data-download data-i18n="foot_download">Download</a>
+      <a href="#features" data-i18n="foot_features">Features</a>
+      <a href="#faq" data-i18n="foot_faq">FAQ</a>
+    </nav>
+    <p class="copy" data-i18n="foot_copy">© 2026 CloudCard. Proprietary software — free edition available, Pro by one-time license. Demo data resets every 6 hours.</p>
+  </div>
+</footer>
+<script>
+(function(){
+  "use strict";
+  /* TODO: after the GitHub repo is created, set this to
+     https://github.com/<owner>/<repo>/releases */
+  var DOWNLOAD_URL = "https://github.com/slove/cloudcard/releases";
+  var SHOTS_BASE = "https://cloudcard.tulu.fan/shots";
+
+  var SHOTS = [
+    {id:"home-light",      wide:true},
+    {id:"home-dark",       wide:true},
+    {id:"admin-dashboard", wide:true},
+    {id:"admin-license",   wide:true},
+    {id:"pricing",         wide:true},
+    {id:"home-mobile",     wide:false}
+  ];
+
+  var I18N = {
+    en:{
+      nav_features:"Features", nav_shots:"Screenshots", nav_pricing:"Pricing",
+      nav_install:"Install", nav_faq:"FAQ", nav_demo:"Live demo",
+      hero_eyebrow:"v1.0.0 · Free edition available · Self-hosted",
+      hero_title:'Sell digital goods,<br><span class="accent">delivered automatically.</span>',
+      hero_sub:"CloudCard is a self-hosted store for license keys, membership codes and redeem codes. One binary, embedded frontend, SQLite storage — buyers pay and receive their card secret instantly, and your data never leaves your server.",
+      cta_demo:"Try the live demo", cta_download:"Download free edition", cta_pricing:"Pricing",
+      hero_meta:"Demo admin <b>demo / demo123</b> (read-only) · Linux amd64 / arm64 · No database to install",
+      stat1:"single binary, frontend embedded", stat2:"free products / orders per month",
+      stat3:"Pro one-time buyout, ≈ $40", stat4:"data on your own server",
+      feat_title:"Everything a card store needs",
+      feat_sub:"From storefront to stock, orders and payments — complete out of the box, without a plugin stack to maintain.",
+      f1_t:"One binary, zero dependencies",
+      f1_p:"Download, run, done. The frontend is embedded and SQLite is built in — no database server, no runtime, no build step. Docker and systemd examples included.",
+      f2_t:"Automatic, correct delivery",
+      f2_p:"Stock is reserved transactionally at checkout so concurrent orders never oversell. Payment callbacks are idempotent — a repeated notification never delivers twice. Unpaid orders release stock on timeout.",
+      f3_t:"Storefront that adapts",
+      f3_p:"Selling one product? The homepage becomes a single-product page with plan cards instead of an empty list. Categories, search, light/dark themes and a proper mobile layout included.",
+      f4_t:"Complete merchant admin",
+      f4_p:"Dashboard, products and plans, card inventory with bulk import and masked display, orders, coupons, payment and site settings, license activation, audit log.",
+      f5_t:"Your money, your channels",
+      f5_p:"Sales settle through your own payment channels — Alipay / WeChat Pay via an EPay-compatible aggregator, plus USDT (TRC20) receiving. CloudCard never touches your revenue.",
+      f6_t:"Secrets stay secret",
+      f6_p:"Card secrets are AES-GCM encrypted at rest. Hashed admin password, server-side sessions, login rate limiting — and no default password in the release build.",
+      shots_title:"Screenshots",
+      shots_sub:"Real screens from the demo store — light and dark, desktop and mobile.",
+      shot_home_light:"Storefront — light", shot_home_dark:"Storefront — dark",
+      shot_admin_dashboard:"Admin dashboard", shot_admin_license:"License activation",
+      shot_pricing:"Pricing", shot_home_mobile:"Mobile",
+      price_title:"Free to start, one-time to own",
+      price_sub:"No subscription. Pro is a lifetime buyout — updates are included for a year and renewable only if you want them.",
+      free_tag:"Free edition", free_name:"Free", free_per:"forever",
+      free_desc:"For validating a store and selling your first cards.",
+      free_1:"Up to 10 products", free_2:"Up to 300 orders / month", free_3:"1 payment channel",
+      free_4:"Basic statistics", free_5:"Footer shows “Powered by CloudCard”", free_6:"No coupons",
+      free_cta:"Download free edition",
+      pro_tag:"Recommended", pro_name:"Pro", pro_per:"one-time · ≈ $40 via Creem",
+      pro_desc:"Lifetime use on 1 domain, 1 year of updates included. Renew updates for ¥80/year only if you want new versions.",
+      pro_1:"Unlimited products and orders", pro_2:"Multiple payment channels", pro_3:"Coupons",
+      pro_4:"Full statistics and API", pro_5:"Footer branding removable",
+      pro_6:"Lifetime use · 1 year of updates", pro_cta:"Buy Pro",
+      price_note:"Upgrading keeps all your data. Refund within 14 days if the license is not yet activated — see the purchase page terms.",
+      inst_title:"Running in a minute",
+      inst_p:"Download the binary for your architecture (Linux amd64 / arm64), set a password and a secret key, and start it. Put Nginx or Caddy in front for HTTPS in production — systemd and Docker Compose examples are in the README.",
+      inst_download:"Download", inst_demo:"Live demo", copy:"Copy", copied:"Copied",
+      status_title:"Current status, stated plainly",
+      status_1:"Creem license verification has not yet been validated end-to-end with real production keys; the first real purchases double as its live verification.",
+      status_2:"The EPay channel is implemented and covered by simulated-callback tests, but has not been run with a real merchant account yet.",
+      status_3:"USDT checkout shows receiving instructions, but there is no built-in on-chain listener for automatic confirmation yet.",
+      status_4:"No delivery email yet (no SMTP) — buyers retrieve cards via order lookup with order number + email.",
+      faq_title:"FAQ",
+      faq:[
+        ["How long does the buyout last?","Lifetime use, with 1 year of updates included. After that you may renew updates for ¥80/year; if you don't, your installed version keeps working."],
+        ["Is the free edition enough to start?","10 products, 300 orders/month and one payment channel — enough to validate a store. Upgrade later without losing data."],
+        ["Where is my data?","Entirely on your server, in the data directory (SQLite). Backing up that directory backs up everything; copy it to migrate. Keep your SECRET_KEY backed up too — without it, encrypted card secrets cannot be decrypted."],
+        ["How do I get paid?","Through your own channels: Alipay / WeChat Pay via an EPay-compatible aggregator, or USDT (TRC20) receiving. Revenue never passes through CloudCard."],
+        ["Refunds?","Within 14 days of purchase, if the license has not been activated. See the terms on the purchase page."]
+      ],
+      cta_title:"Open your card store today",
+      cta_p:"Start free on your own server, and buy out Pro when the orders come in. Your data, your channels, your store.",
+      cta_demo2:"Try the live demo", cta_download2:"Download free edition", cta_pricing2:"See pricing",
+      foot_demo:"Live demo", foot_pricing:"Pricing", foot_download:"Download",
+      foot_features:"Features", foot_faq:"FAQ",
+      foot_copy:"© 2026 CloudCard. Proprietary software — free edition available, Pro by one-time license. Demo data resets every 6 hours."
+    },
+    zh:{
+      nav_features:"功能", nav_shots:"截图", nav_pricing:"定价",
+      nav_install:"安装", nav_faq:"常见问题", nav_demo:"在线演示",
+      hero_eyebrow:"v1.0.0 · 免费版可用 · 自部署",
+      hero_title:'卖卡密，<span class="accent">付款自动发货。</span>',
+      hero_sub:"云卡是一套可自部署的自动发卡系统，适合销售软件授权、会员额度与兑换码。单二进制运行、内嵌前端、SQLite 存储——买家付款即自动发卡，数据全部留在你自己的服务器上。",
+      cta_demo:"打开在线演示", cta_download:"下载免费版", cta_pricing:"查看定价",
+      hero_meta:"演示后台 <b>demo / demo123</b>（只读）· Linux amd64 / arm64 · 无需安装数据库",
+      stat1:"单二进制，内嵌前端", stat2:"免费版商品数 / 每月订单",
+      stat3:"专业版一次性买断，约 $40", stat4:"数据在自己的服务器",
+      feat_title:"发卡站需要的，一套齐全",
+      feat_sub:"从店铺前台到库存、订单与支付，开箱即用，不用维护一堆插件。",
+      f1_t:"单二进制，零依赖",
+      f1_p:"下载即运行。前端内嵌、SQLite 内置，不需要数据库服务器、运行时或构建步骤。附 Docker 与 systemd 示例。",
+      f2_t:"自动发货，不超卖不重发",
+      f2_p:"下单事务预留卡密，并发下单不超卖；支付回调幂等，重复通知不重复发卡；订单超时自动释放库存。",
+      f3_t:"前台自动适配商品数",
+      f3_p:"只卖 1 个商品时，首页自动变成单品页加套餐卡，不显空。分类、搜索、明暗主题与手机小屏布局齐全。",
+      f4_t:"商家后台完整",
+      f4_p:"总览、商品与套餐、卡密库存（批量导入、掩码展示）、订单、优惠券、支付与站点设置、授权激活、审计日志。",
+      f5_t:"货款走自己的通道",
+      f5_p:"支付宝 / 微信通过易支付聚合通道收款，另支持 USDT（TRC20）收款。货款直接进你的账户，不经过云卡。",
+      f6_t:"卡密加密存储",
+      f6_p:"卡密 AES-GCM 加密落库；管理员密码哈希存储、服务端会话、登录失败限流；发布版没有任何默认密码。",
+      shots_title:"界面截图",
+      shots_sub:"演示站真实界面——明暗主题、桌面与手机。",
+      shot_home_light:"店铺首页 — 浅色", shot_home_dark:"店铺首页 — 深色",
+      shot_admin_dashboard:"后台总览", shot_admin_license:"授权激活",
+      shot_pricing:"定价页", shot_home_mobile:"手机小屏",
+      price_title:"免费起步，买断拥有",
+      price_sub:"没有订阅。专业版一次买断、终身使用，含 1 年更新，续费与否由你决定。",
+      free_tag:"免费版", free_name:"免费版", free_per:"永久免费",
+      free_desc:"适合先验证店铺、卖出第一批卡。",
+      free_1:"最多 10 个商品", free_2:"每月最多 300 单", free_3:"单支付通道",
+      free_4:"基础数据统计", free_5:"页脚显示「由云卡提供」", free_6:"无优惠券",
+      free_cta:"下载免费版",
+      pro_tag:"推荐", pro_name:"专业版", pro_per:"一次性 · Creem 结算约 $40",
+      pro_desc:"绑定 1 个域名终身使用，含 1 年更新。之后可按 ¥80/年自愿续费更新，不续费旧版照常使用。",
+      pro_1:"商品与订单不限", pro_2:"多支付通道", pro_3:"优惠券",
+      pro_4:"完整数据统计与 API", pro_5:"可去除页脚品牌",
+      pro_6:"终身使用 · 含 1 年更新", pro_cta:"购买专业版",
+      price_note:"升级不丢数据。购买后 14 天内、授权未激活可申请退款，具体以购买页面条款为准。",
+      inst_title:"一分钟跑起来",
+      inst_p:"下载对应架构的二进制（Linux amd64 / arm64），设好密码与密钥即可启动。生产环境在前面套 Nginx 或 Caddy 做 HTTPS；systemd 与 Docker Compose 示例见 README。",
+      inst_download:"下载", inst_demo:"在线演示", copy:"复制", copied:"已复制",
+      status_title:"当前状态，如实说明",
+      status_1:"Creem 授权校验尚未用真实生产密钥做端到端验证，最初几笔真实购买同时也是它的线上验证。",
+      status_2:"易支付通道已实现并有模拟回调测试覆盖，但尚未用真实商户账号验证。",
+      status_3:"USDT 下单页能展示收款信息，但暂无内置链上监听做自动到账确认。",
+      status_4:"暂无发货邮件（未接 SMTP），买家凭订单号 + 邮箱在订单查询页取卡。",
+      faq_title:"常见问题",
+      faq:[
+        ["买断后能用多久？","终身使用，含 1 年更新。之后可按 ¥80/年自愿续费更新；不续费已装版本照常使用。"],
+        ["免费版够用吗？","10 个商品、每月 300 单、单支付通道，适合起步验证；量起来后再买断升级，数据无缝保留。"],
+        ["数据存在哪？","全部在你自己服务器的数据目录里（SQLite），备份该目录即可迁移。SECRET_KEY 也务必备份——丢失后已加密卡密无法解密。"],
+        ["货款怎么收？","走你自己的通道：支付宝 / 微信通过易支付聚合通道，或 USDT（TRC20）收款。货款不经过云卡。"],
+        ["能退款吗？","购买后 14 天内、授权未激活可申请退款，具体以购买页面条款为准。"]
+      ],
+      cta_title:"今天就开你的发卡站",
+      cta_p:"先在自己的服务器上免费跑起来，订单起来后再买断专业版。你的数据、你的通道、你的店铺。",
+      cta_demo2:"打开在线演示", cta_download2:"下载免费版", cta_pricing2:"查看定价",
+      foot_demo:"在线演示", foot_pricing:"定价", foot_download:"下载",
+      foot_features:"功能", foot_faq:"常见问题",
+      foot_copy:"© 2026 云卡 CloudCard。专有软件——免费版可用，专业版一次性授权。演示数据每 6 小时自动重置。"
+    }
+  };
+
+  var params = new URLSearchParams(location.search);
+  function stored(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function store(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+  var lang = params.get("lang") || stored("cloudcard-lang") ||
+    ((navigator.language||"en").toLowerCase().indexOf("zh") === 0 ? "zh" : "en");
+  if (lang !== "zh" && lang !== "en") lang = "en";
+
+  var theme = params.get("theme") || stored("cloudcard-theme") ||
+    (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  if (theme !== "dark" && theme !== "light") theme = "light";
+
+  var currentShot = "home-light";
+  var tabsEl = document.getElementById("shotTabs");
+  var galleryImg = document.getElementById("galleryImg");
+  var galleryCap = document.getElementById("galleryCap");
+  var heroShot = document.getElementById("heroShot");
+
+  function shotURL(id){ return SHOTS_BASE + "/" + lang + "/" + id + ".png"; }
+  function shotKey(id){ return "shot_" + id.replace(/-/g,"_"); }
+
+  function renderTabs(){
+    tabsEl.innerHTML = "";
+    SHOTS.forEach(function(s){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "tab" + (s.id === currentShot ? " active" : "");
+      b.textContent = I18N[lang][shotKey(s.id)];
+      b.addEventListener("click", function(){ currentShot = s.id; renderGallery(); });
+      tabsEl.appendChild(b);
+    });
+  }
+  function renderGallery(){
+    var s = SHOTS.filter(function(x){ return x.id === currentShot; })[0];
+    galleryImg.src = shotURL(s.id);
+    galleryImg.alt = I18N[lang][shotKey(s.id)];
+    galleryImg.className = s.wide ? "wide" : "";
+    galleryCap.textContent = I18N[lang][shotKey(s.id)];
+    renderTabs();
+  }
+  function renderFaq(){
+    var list = document.getElementById("faqList");
+    list.innerHTML = "";
+    I18N[lang].faq.forEach(function(pair, i){
+      var d = document.createElement("details");
+      if (i === 0) d.open = true;
+      var sum = document.createElement("summary");
+      sum.appendChild(document.createTextNode(pair[0]));
+      var chev = document.createElement("span");
+      chev.className = "chev";
+      chev.innerHTML = '<svg class="icon" viewBox="0 0 24 24" style="width:18px;height:18px"><polyline points="6 9 12 15 18 9"/></svg>';
+      sum.appendChild(chev);
+      var a = document.createElement("div");
+      a.className = "a";
+      a.textContent = pair[1];
+      d.appendChild(sum); d.appendChild(a);
+      list.appendChild(d);
+    });
+  }
+  function applyLang(){
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    document.title = lang === "zh"
+      ? "云卡 CloudCard — 可自部署的自动发卡系统"
+      : "CloudCard 云卡 — Self-hosted digital goods store with automatic delivery";
+    document.querySelectorAll("[data-i18n]").forEach(function(el){
+      var v = I18N[lang][el.getAttribute("data-i18n")];
+      if (v != null) el.textContent = v;
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach(function(el){
+      var v = I18N[lang][el.getAttribute("data-i18n-html")];
+      if (v != null) el.innerHTML = v;
+    });
+    document.getElementById("langBtn").textContent = lang === "zh" ? "EN" : "中文";
+    heroShot.src = shotURL(theme === "dark" ? "home-dark" : "home-light");
+    heroShot.alt = lang === "zh" ? "云卡店铺首页" : "CloudCard storefront";
+    renderGallery();
+    renderFaq();
+  }
+  function applyTheme(){
+    document.documentElement.setAttribute("data-theme", theme);
+    document.getElementById("themeIcon").innerHTML = theme === "dark"
+      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
+      : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+    heroShot.src = shotURL(theme === "dark" ? "home-dark" : "home-light");
+  }
+
+  document.querySelectorAll("[data-download]").forEach(function(a){ a.href = DOWNLOAD_URL; });
+
+  document.getElementById("langBtn").addEventListener("click", function(){
+    lang = lang === "zh" ? "en" : "zh";
+    store("cloudcard-lang", lang);
+    applyLang();
+  });
+  document.getElementById("themeBtn").addEventListener("click", function(){
+    theme = theme === "dark" ? "light" : "dark";
+    store("cloudcard-theme", theme);
+    applyTheme();
+  });
+  document.getElementById("copyBtn").addEventListener("click", function(){
+    var btn = this;
+    var text = document.getElementById("installCode").innerText;
+    function done(){ btn.textContent = I18N[lang].copied;
+      setTimeout(function(){ btn.textContent = I18N[lang].copy; }, 1600); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, done);
+    } else { done(); }
+  });
+
+  applyTheme();
+  applyLang();
+})();
+</script>
+</body>
+</html>

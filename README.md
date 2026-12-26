@@ -1,0 +1,222 @@
+<p align="center"><strong>English</strong> | <a href="README.zh-CN.md">简体中文</a></p>
+
+<h1 align="center">CloudCard 云卡</h1>
+
+<p align="center">A self-hosted digital goods store with automatic delivery — sell license keys, membership codes and redeem codes from a single binary.</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-v1.0.0-2563eb?style=flat-square" alt="Version v1.0.0">
+  <img src="https://img.shields.io/badge/platform-linux%20amd64%20%7C%20arm64-6b7280?style=flat-square" alt="Platform Linux amd64 / arm64">
+  <img src="https://img.shields.io/badge/license-proprietary-8a6d3b?style=flat-square" alt="License proprietary">
+  <img src="https://img.shields.io/badge/demo-online-2ea44f?style=flat-square" alt="Demo online">
+</p>
+
+<p align="center">
+  <a href="https://cloudcard.tulu.fan"><img src="https://img.shields.io/badge/Live%20Demo-cloudcard.tulu.fan-2563eb?style=for-the-badge" alt="Live Demo"></a>
+  <a href="../../releases"><img src="https://img.shields.io/badge/Download-Free%20Edition-374151?style=for-the-badge" alt="Download"></a>
+  <a href="https://cloudcard.tulu.fan/pricing"><img src="https://img.shields.io/badge/Pricing-Free%20%2F%20Pro%20%C2%A5268-374151?style=for-the-badge" alt="Pricing"></a>
+</p>
+
+CloudCard is a self-hosted auto-delivery store for digital goods. It ships as
+one static binary with the web frontend embedded and SQLite storage built in —
+no database server or runtime to install first. Buyers pay, the card secret is
+delivered automatically, and they can retrieve it anytime with their order
+number and email. Your data stays on your own server.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="https://cloudcard.tulu.fan/shots/en/home-light.png" alt="Storefront, light theme" width="100%"><br><sub>Storefront — light</sub></td>
+    <td align="center" width="50%"><img src="https://cloudcard.tulu.fan/shots/en/home-dark.png" alt="Storefront, dark theme" width="100%"><br><sub>Storefront — dark</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://cloudcard.tulu.fan/shots/en/admin-dashboard.png" alt="Admin dashboard" width="100%"><br><sub>Admin dashboard</sub></td>
+    <td align="center"><img src="https://cloudcard.tulu.fan/shots/en/admin-license.png" alt="License activation" width="100%"><br><sub>License activation</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://cloudcard.tulu.fan/shots/en/pricing.png" alt="Pricing page" width="100%"><br><sub>Pricing</sub></td>
+    <td align="center"><img src="https://cloudcard.tulu.fan/shots/en/home-mobile.png" alt="Storefront on mobile" width="230"><br><sub>Mobile</sub></td>
+  </tr>
+</table>
+
+## Features
+
+- **Storefront** — product list with categories and search; when you only sell
+  one product, the homepage automatically becomes a single-product page with
+  plan cards, so the store never looks empty. Product detail checkout, a
+  payment-waiting page that polls for confirmation, a delivery page, and
+  order lookup by order number + email.
+- **Light / dark theme and mobile layout** — follows the system theme with a
+  manual toggle that remembers your preference; single-column layout and a
+  sticky buy bar on phones.
+- **Merchant admin** — dashboard, products and plans, card inventory with
+  bulk import and masked display, orders (re-deliver / refund marking),
+  coupons, payment settings, site settings, license activation, audit log.
+- **Delivery correctness** — stock is reserved transactionally at checkout, so
+  concurrent orders cannot oversell; payment callbacks are idempotent, so a
+  repeated notification never delivers twice; card secrets are stored
+  AES-GCM encrypted; unpaid orders release their reserved stock on timeout.
+- **Account security** — hashed admin password, server-side sessions, login
+  rate limiting. The release build has no default password: one is generated
+  randomly on first start and printed to the log, or preset via
+  `ADMIN_PASSWORD`.
+
+## Free vs Pro
+
+| | Free | Pro (¥268 one-time, ≈ $40) |
+|---|---|---|
+| Products | Up to 10 | Unlimited |
+| Orders | Up to 300 / month | Unlimited |
+| Payment channels | 1 channel | Multiple channels |
+| Coupons | — | ✓ |
+| Statistics / API | Basic | ✓ |
+| Footer branding | "Powered by CloudCard" shown | Removable |
+| License | Free to use | Lifetime use, 1 year of updates included (renewal ¥80/year, optional), bound to 1 domain |
+
+Pro is a one-time purchase through Creem (billed in USD, ≈ $40). After
+payment the license key is emailed to you; enter it on the admin License page
+and bind your domain to activate. The buyout is a lifetime license — when the
+update period ends you simply stop receiving new versions; your installed
+version keeps working.
+
+Details: [pricing page](https://cloudcard.tulu.fan/pricing).
+
+## Quick start
+
+### Option 1: Binary (recommended)
+
+Download `cloudcard-linux-amd64` or `cloudcard-linux-arm64` for your
+architecture from [Releases](../../releases), verify the checksum, and run:
+
+```bash
+sha256sum -c SHA256SUMS
+chmod +x cloudcard-linux-amd64
+mkdir -p /opt/cloudcard/data
+ADMIN_PASSWORD='change-to-a-strong-password' \
+SECRET_KEY='change-to-a-long-random-string-and-back-it-up' \
+DATA_DIR=/opt/cloudcard/data \
+PUBLIC_BASE_URL=https://shop.example.com \
+./cloudcard-linux-amd64
+# Open http://your-server:8080 — admin login at /admin/login
+```
+
+For production, run it under systemd behind Nginx/Caddy for HTTPS:
+
+```ini
+[Unit]
+Description=CloudCard
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/cloudcard
+Environment=ADDR=127.0.0.1:8080 DATA_DIR=/opt/cloudcard/data
+Environment=ADMIN_PASSWORD=change-to-a-strong-password SECRET_KEY=change-to-a-long-random-string
+Environment=PUBLIC_BASE_URL=https://shop.example.com
+ExecStart=/opt/cloudcard/cloudcard-linux-amd64
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+### Option 2: Docker
+
+Put the downloaded binary next to this repo's `docker-compose.yml`, edit the
+password, secret key and domain in it, then:
+
+```bash
+docker compose up -d
+```
+
+All data lives in `./data` (SQLite database and key file) — back up that
+directory to back up the store. **If `SECRET_KEY` is lost, encrypted card
+secrets cannot be decrypted. Back it up.**
+
+### Configuration (environment variables)
+
+| Variable | Default | Description |
+|---|---|---|
+| `ADDR` | `:8080` | Listen address |
+| `DATA_DIR` | `./data` | Data directory (database, key file) |
+| `ADMIN_USERNAME` | `admin` | Admin username, set on first init |
+| `ADMIN_PASSWORD` | empty | Admin password on first init; empty = random, printed to log |
+| `SECRET_KEY` | empty | Card encryption key; empty = key file generated in `DATA_DIR` |
+| `PUBLIC_BASE_URL` | empty | Public site URL (payment callback URLs are built from it) |
+| `LICENSE_MODE` | `creem` | License verification mode; activation reports a clear error if unconfigured |
+
+## Live demo
+
+- Storefront: https://cloudcard.tulu.fan — you can place an order with the
+  demo payment flow; nothing is actually charged.
+- Admin: account `demo` / password `demo123` — read-only browsing, card
+  secrets and payment keys are masked, demo data resets every 6 hours.
+- Pricing: https://cloudcard.tulu.fan/pricing
+
+## Payments and licensing
+
+Money from your sales goes through **your own** payment channels — it never
+passes through CloudCard:
+
+- **Alipay / WeChat Pay** — via an EPay-compatible aggregator gateway
+  (individuals generally cannot open official Alipay/WeChat merchant accounts,
+  so an aggregator is the usual route). Fill in the gateway URL, merchant PID
+  and key under Admin → Payment settings and enable the channel. Set
+  `PUBLIC_BASE_URL` so the gateway can reach the callback; delivery happens
+  automatically once the callback signature verifies.
+- **USDT (TRC20)** — enter a receiving address and exchange rate in the admin;
+  checkout then shows payment instructions. On-chain confirmation requires an
+  external listener service to notify CloudCard (see limitations below) — do
+  not enable USDT as your only channel until that is wired up.
+- If no channel is configured, checkout fails with a clear error. It does not
+  reserve stock and does not pretend a channel is connected.
+
+Activating Pro:
+
+1. Buy Pro on the pricing page; the license key is sent to your payment email.
+2. Sign in to the admin, open the License page, enter the key and the domain
+   to bind, and activate.
+3. Free-edition limits are lifted immediately. To move to another domain,
+   deactivate first, then bind the new domain.
+
+## FAQ
+
+**How long does the buyout last?** Lifetime use, with 1 year of updates
+included. After that you may renew updates for ¥80/year; if you don't, your
+installed version keeps working.
+
+**Is the free edition enough to start?** 10 products, 300 orders/month and
+one payment channel — enough to validate a store. Upgrade later without
+losing data.
+
+**Where is my data?** Entirely on your server, in `DATA_DIR` (SQLite).
+Backing up that directory backs up everything; copy it to migrate.
+
+**Refunds?** Within 14 days of purchase, if the license has not been
+activated. See the terms on the purchase page.
+
+**Delivery emails?** Not yet — buyers retrieve their card on the order lookup
+page with order number + email. Email notification is planned.
+
+## Current limitations (please read before buying)
+
+We would rather state these plainly than oversell:
+
+- **Creem license verification has not been validated with real production
+  keys end-to-end yet.** The purchase and activation flow is implemented, but
+  the first real purchases double as its live verification.
+- **The EPay channel has not been tested with a real merchant account.**
+  Signature verification and callback handling are implemented and covered by
+  simulated-callback tests; a real aggregator account has not been run
+  through it yet.
+- **USDT has no built-in on-chain listener.** The checkout shows receiving
+  instructions, but automatic confirmation needs an external listener service
+  that is not included in this version.
+- **No delivery email yet** (no SMTP integration). Buyers use the order
+  lookup page.
+
+## License
+
+This repository contains product documentation, screenshots and free-edition
+binaries only; the source code is not public. Use of the software is governed
+by [LICENSE](LICENSE); the official terms on the website prevail.
