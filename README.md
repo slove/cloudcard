@@ -52,11 +52,15 @@ number and email. Your data stays on your own server.
   sticky buy bar on phones.
 - **Merchant admin** — dashboard, products and plans, card inventory with
   bulk import and masked display, orders (re-deliver / refund marking),
-  coupons, payment settings, site settings, license activation, audit log.
+  coupons, payment settings, site settings, API access, audit log, license activation.
 - **Delivery correctness** — stock is reserved transactionally at checkout, so
   concurrent orders cannot oversell; payment callbacks are idempotent, so a
   repeated notification never delivers twice; card secrets are stored
   AES-GCM encrypted; unpaid orders release their reserved stock on timeout.
+- **Delivery email** — configure SMTP (host/port/account/password/from,
+  STARTTLS or SSL) under Site settings; card codes are emailed to buyers
+  automatically in Chinese or English, with automatic retries and a test
+  email button.
 - **Account security** — hashed admin password, server-side sessions, login
   rate limiting. The release build has no default password: one is generated
   randomly on first start and printed to the log, or preset via
@@ -70,7 +74,8 @@ number and email. Your data stays on your own server.
 | Orders | Up to 300 / month | Unlimited |
 | Payment channels | 1 channel | Multiple channels |
 | Coupons | — | ✓ |
-| Statistics / API | Basic | ✓ |
+| Statistics | Basic overview | Product sales report + CSV order export |
+| API / Webhook | — | ✓ |
 | Footer branding | "Powered by CloudCard" shown | Removable |
 | License | Free to use | Lifetime use, no subscription or renewals, up to 3 deployments |
 
@@ -123,8 +128,9 @@ WantedBy=multi-user.target
 
 ### Option 2: Docker
 
-Put the downloaded binary next to this repo's `docker-compose.yml`, edit the
-password, secret key and domain in it, then:
+Download this repo's `docker-compose.yml`, edit the password, secret key
+and domain in it, then start with one command — the container downloads
+the matching release binary and verifies its SHA256 automatically:
 
 ```bash
 docker compose up -d
@@ -145,6 +151,7 @@ secrets cannot be decrypted. Back it up.**
 | `SECRET_KEY` | empty | Card encryption key; empty = key file generated in `DATA_DIR` |
 | `PUBLIC_BASE_URL` | empty | Public site URL (payment callback URLs are built from it) |
 | `LICENSE_MODE` | `creem` | License verification mode; activation reports a clear error if unconfigured |
+| `TRONGRID_API_KEY` | empty | Optional TronGrid API key for USDT on-chain lookups (higher limits) |
 
 ## Live demo
 
@@ -164,11 +171,14 @@ passes through CloudCard:
   so an aggregator is the usual route). Fill in the gateway URL, merchant PID
   and key under Admin → Payment settings and enable the channel. Set
   `PUBLIC_BASE_URL` so the gateway can reach the callback; delivery happens
-  automatically once the callback signature verifies.
-- **USDT (TRC20)** — enter a receiving address and exchange rate under
-  Admin → Payment settings and enable the channel; checkout then shows
-  payment instructions, CloudCard automatically verifies the on-chain
-  payment, and the card is delivered as soon as it confirms.
+  automatically once the callback signature verifies. CloudCard also polls
+  the gateway for paid orders, so a lost callback still delivers, and
+  buyers land back on the delivery page after paying.
+- **USDT (TRC20)** — enter a receiving address, exchange rate and
+  confirmation count under Admin → Payment settings. Each order gets an
+  exact amount with a unique decimal tail; CloudCard watches the chain,
+  matches payments by amount, and delivers once confirmed. Late payments
+  on expired orders are delivered automatically too.
 - If no channel is configured, checkout fails with a clear error and does
   not reserve stock.
 
@@ -210,3 +220,17 @@ any time on the order lookup page with their order number + email.
 This repository contains product documentation, screenshots and free-edition
 binaries only; the source code is not public. Use of the software is governed
 by [LICENSE](LICENSE); the official terms on the website prevail.
+
+## API (Pro)
+
+Generate a token under Admin → API (shown once, stored hashed, revocable),
+then send `Authorization: Bearer <token>` (max 120 requests/minute):
+
+- `GET /api/v1/products` — products, plans, stock and sales
+- `GET /api/v1/orders?page=1&page_size=20&status=delivered` — orders (paginated)
+- `GET /api/v1/orders/{order_no}` — one order, including delivered cards
+
+Webhook: configure a callback URL and signing secret under Admin → API.
+After a successful payment CloudCard POSTs an `order.paid` event (order +
+card codes) with an `X-CloudCard-Signature` HMAC-SHA256 header and retries
+on failure.

@@ -1,12 +1,28 @@
-# 云卡 CloudCard Docker 部署
-# 先从 Releases 下载对应架构二进制，改名为 cloudcard 放在本目录，
-# 再改好下面三处占位值，执行 docker compose up -d
+# 云卡 CloudCard Docker 一键部署
+# 用法：改好下面 ADMIN_PASSWORD / SECRET_KEY / PUBLIC_BASE_URL 三处，
+# 执行 docker compose up -d 即可。容器会自动下载对应架构的发布二进制
+# 并校验 SHA256，无需手动下载或改名。
 services:
   cloudcard:
     image: alpine:3.20
     container_name: cloudcard
     restart: unless-stopped
-    command: ["/app/cloudcard"]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        apk add --no-cache -q curl ca-certificates
+        case "$$(uname -m)" in
+          x86_64) ARCH=amd64 ;;
+          aarch64|arm64) ARCH=arm64 ;;
+          *) echo "unsupported arch: $$(uname -m)"; exit 1 ;;
+        esac
+        BASE="https://github.com/slove/cloudcard/releases/download/v1.0.0"
+        curl -fsSL -o /usr/local/bin/cloudcard "$$BASE/cloudcard-linux-$$ARCH"
+        curl -fsSL -o /tmp/SHA256SUMS "$$BASE/SHA256SUMS"
+        grep "cloudcard-linux-$$ARCH" /tmp/SHA256SUMS | sed "s|cloudcard-linux-$$ARCH|/usr/local/bin/cloudcard|" | sha256sum -c -
+        chmod +x /usr/local/bin/cloudcard
+        exec /usr/local/bin/cloudcard
     ports:
       - "8080:8080"
     environment:
@@ -19,5 +35,4 @@ services:
       SECRET_KEY: "请改成随机长串"
       PUBLIC_BASE_URL: "https://shop.example.com"
     volumes:
-      - ./cloudcard:/app/cloudcard:ro
       - ./data:/data
