@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://cloudcard.tulu.fan"><img src="https://img.shields.io/badge/Live%20Demo-cloudcard.tulu.fan-2563eb?style=for-the-badge" alt="Live Demo"></a>
   <a href="../../releases"><img src="https://img.shields.io/badge/Download-Free%20Edition-374151?style=for-the-badge" alt="Download"></a>
-  <a href="https://cloudcard.tulu.fan/pricing"><img src="https://img.shields.io/badge/Pricing-Free%20%2F%20Pro%20%C2%A5268-374151?style=for-the-badge" alt="Pricing"></a>
+  <a href="https://cloudcard.tulu.fan/pricing"><img src="https://img.shields.io/badge/Pricing-Free%20%2F%20Pro%20%2440-374151?style=for-the-badge" alt="Pricing"></a>
 </p>
 
 CloudCard is a self-hosted auto-delivery store for digital goods. It ships as
@@ -68,7 +68,7 @@ number and email. Your data stays on your own server.
 
 ## Free vs Pro
 
-| | Free | Pro (¥268 one-time, ≈ $40) |
+| | Free | Pro ($40 one-time, ≈ ¥268) |
 |---|---|---|
 | Products | Up to 10 | Unlimited |
 | Orders | Up to 300 / month | Unlimited |
@@ -79,7 +79,7 @@ number and email. Your data stays on your own server.
 | Footer branding | "Powered by CloudCard" shown | Removable |
 | License | Free to use | Lifetime use, no subscription or renewals, up to 3 deployments |
 
-Pro is a one-time purchase through Creem (¥268, billed in USD ≈ $40) —
+Pro is a one-time purchase through Creem ($40, ≈ ¥268) —
 lifetime use, no subscription and no renewals. After payment the license key
 is emailed to you; enter it on the admin License page to activate. One
 license can activate up to 3 deployments at the same time.
@@ -194,7 +194,7 @@ Activating Pro:
 
 ## FAQ
 
-**How long does the buyout last?** Lifetime use. ¥268 once (≈ $40), no
+**How long does the buyout last?** Lifetime use. $40 once (≈ ¥268), no
 subscription and no renewals — the license never expires.
 
 **How many deployments can I activate?** Up to 3 at the same time with one
@@ -215,12 +215,6 @@ activated. See the terms on the purchase page.
 card is shown on the payment completion page, and buyers can retrieve it
 any time on the order lookup page with their order number + email.
 
-## License
-
-This repository contains product documentation, screenshots and free-edition
-binaries only; the source code is not public. Use of the software is governed
-by [LICENSE](LICENSE); the official terms on the website prevail.
-
 ## API (Pro)
 
 Generate a token under Admin → API (shown once, stored hashed, revocable),
@@ -234,3 +228,9 @@ Webhook: configure a callback URL and signing secret under Admin → API.
 After a successful payment CloudCard POSTs an `order.paid` event (order +
 card codes) with an `X-CloudCard-Signature` HMAC-SHA256 header and retries
 on failure.
+
+## License
+
+This repository contains product documentation, screenshots and free-edition
+binaries only; the source code is not public. Use of the software is governed
+by [LICENSE](LICENSE); the official terms on the website prevail.

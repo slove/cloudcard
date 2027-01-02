@@ -1,3 +1,23 @@
+CloudCard Proprietary License
+
+Copyright (c) 2027 CloudCard. All rights reserved.
+
+Free edition: you may deploy and use the free edition for your own site,
+including commercial use, within the free-edition limits (product count,
+monthly orders, one payment channel, footer branding). You may not remove
+or obscure the footer branding, resell, sublicense, or circumvent edition
+limits.
+
+Pro edition: use is governed by the license code terms — one-time purchase,
+lifetime use, no subscription or renewals, up to 3 deployments, unlimited
+products and orders, multiple payment channels, branding removal.
+
+No source code is provided. Redistribution of the binary outside the
+official release channels is not permitted (verbatim forwarding of the
+free-edition binary excepted).
+
+---
+
 云卡 CloudCard 软件许可协议（简洁版）
 
 Copyright (c) CloudCard. All rights reserved.
@@ -10,11 +30,11 @@ Copyright (c) CloudCard. All rights reserved.
    页脚品牌标识等），不得移除或遮挡页脚品牌标识。
 
 3. 专业版：须购买授权后使用。授权为一次性买断、终身使用，
-   绑定 1 个域名，含 1 年更新服务；更新续费为可选付费服务。
+   无订阅无续费，一份授权最多同时激活 3 套部署。
 
 4. 禁止行为：不得对本软件进行逆向工程、反编译、破解或以其他
    方式绕过授权校验与免费版限制；不得将专业版授权码转让、
-   共享或用于未授权域名；不得将本软件整体或部分转售、再分发
+   共享或用于超过授权数量的部署；不得将本软件整体或部分转售、再分发
    （免费版二进制的原样转发除外）。
 
 5. 本软件按「现状」提供，不作任何明示或默示担保；因使用本软件
